@@ -16,9 +16,11 @@
         <% } %>
     </ul>
 
-    <p style="margin-top: 1.5rem;">
-        <a href="/new-category">Add New Category</a>
-    </p>
+    <% if (user && user.role_name === 'admin') { %>
+        <p style="margin-top: 1.5rem;">
+            <a href="/new-category">Add New Category</a>
+        </p>
+    <% } %>
 </section>
 
 <%- include('partials/footer') %>

@@ -26,9 +26,11 @@
         <% } %>
     </div>
 
-    <p style="margin-top: 1.5rem;">
-        <a href="/new-organization">Add a new organization</a>
-    </p>
+    <% if (user && user.role_name === 'admin') { %>
+        <p style="margin-top: 1.5rem;">
+            <a href="/new-organization">Add a new organization</a>
+        </p>
+    <% } %>
 </section>
 
 <%- include('partials/footer') %>
