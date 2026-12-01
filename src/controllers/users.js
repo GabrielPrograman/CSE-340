@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { createUser, authenticateUser } from '../models/users.js';
+import { createUser, authenticateUser, getAllUsers } from '../models/users.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', {
@@ -91,6 +91,20 @@ const requireRole = (role) => {
     };
 };
 
+const requireAdmin = (req, res, next) => {
+    if (!req.session || !req.session.user) {
+        req.flash('error', 'You must be logged in to access that page.');
+        return res.redirect('/login');
+    }
+
+    if (req.session.user.role_name !== 'admin') {
+        req.flash('error', 'Admin access is required to view all users.');
+        return res.redirect('/dashboard');
+    }
+
+    next();
+};
+
 const showDashboard = (req, res) => {
     const user = req.session.user;
     res.render('dashboard', {
@@ -101,6 +115,21 @@ const showDashboard = (req, res) => {
     });
 };
 
+const showUsersPage = async (req, res) => {
+    try {
+        const usersList = await getAllUsers();
+        res.render('users', {
+            pageTitle: 'Registered Users',
+            title: 'Registered Users',
+            usersList
+        });
+    } catch (error) {
+        console.error('Error fetching users:', error);
+        req.flash('error', 'Unable to load users list.');
+        res.redirect('/dashboard');
+    }
+};
+
 export {
     showUserRegistrationForm,
     processUserRegistrationForm,
@@ -109,5 +138,7 @@ export {
     processLogout,
     requireLogin,
     requireRole,
-    showDashboard
+    requireAdmin,
+    showDashboard,
+    showUsersPage
 };

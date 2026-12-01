@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<main>
+    <h1><%= title %></h1>
+
+    <% if (usersList && usersList.length > 0) { %>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr>
+                    <th style="text-align: left; padding: 0.5rem; border-bottom: 1px solid #cbd5e1;">Name</th>
+                    <th style="text-align: left; padding: 0.5rem; border-bottom: 1px solid #cbd5e1;">Email (Username)</th>
+                    <th style="text-align: left; padding: 0.5rem; border-bottom: 1px solid #cbd5e1;">Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% usersList.forEach(u => { %>
+                    <tr>
+                        <td style="padding: 0.5rem; border-bottom: 1px solid #e2e8f0;"><%= u.name %></td>
+                        <td style="padding: 0.5rem; border-bottom: 1px solid #e2e8f0;"><%= u.email %></td>
+                        <td style="padding: 0.5rem; border-bottom: 1px solid #e2e8f0;"><%= u.role_name %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } else { %>
+        <p>No users found.</p>
+    <% } %>
+
+    <p style="margin-top: 1.5rem;">
+        <a href="/dashboard">Back to Dashboard</a>
+    </p>
+</main>
+<%- include('partials/footer') %>
