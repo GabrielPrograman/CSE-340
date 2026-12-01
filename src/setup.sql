@@ -5,6 +5,8 @@ DROP TABLE IF EXISTS public.project_category CASCADE;
 DROP TABLE IF EXISTS public.project CASCADE;
 DROP TABLE IF EXISTS public.category CASCADE;
 DROP TABLE IF EXISTS public.organization CASCADE;
+DROP TABLE IF EXISTS public.users CASCADE;
+DROP TABLE IF EXISTS public.roles CASCADE;
 
 -- ========================================
 -- Organization Table
@@ -106,3 +108,32 @@ INSERT INTO public.project_category (project_id, category_id) VALUES
 (1, 1), (2, 2), (3, 2), (4, 1), (5, 3),
 (6, 1), (7, 1), (8, 1), (9, 2), (10, 1),
 (11, 3), (12, 3), (13, 3), (14, 2), (15, 3);
+
+-- ========================================
+-- Roles Table (RBAC)
+-- ========================================
+CREATE TABLE IF NOT EXISTS public.roles (
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_description TEXT
+);
+
+-- ========================================
+-- Insert initial roles
+-- ========================================
+INSERT INTO public.roles (role_name, role_description) VALUES
+('user', 'Standard user with basic access'),
+('admin', 'Administrator with full system access')
+ON CONFLICT (role_name) DO NOTHING;
+
+-- ========================================
+-- Users Table (RBAC)
+-- ========================================
+CREATE TABLE IF NOT EXISTS public.users (
+    user_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INTEGER REFERENCES public.roles(role_id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

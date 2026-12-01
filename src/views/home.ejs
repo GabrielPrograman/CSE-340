@@ -7,6 +7,10 @@
     <div class="home-image-container">
         <img src="/images/cse340-service-network.png" alt="CSE340 Service Network Overview" class="main-img" style="max-width: 100%; height: auto; border-radius: 8px; margin-top: 1rem;">
     </div>
+
+    <% if (isLoggedIn) { %>
+        <p><a href="/dashboard">My Dashboard</a></p>
+    <% } %>
 </section>
 
 <%- include('partials/footer') %>
