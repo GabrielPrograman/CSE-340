@@ -12,6 +12,8 @@ import {
 import {
     showProjectsPage,
     showProjectDetailsPage,
+    processVolunteerSignup,
+    processRemoveVolunteer,
     showNewProjectForm,
     processNewProjectForm,
     showEditProjectForm,
@@ -51,6 +53,10 @@ router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
 router.get('/categories', showCategoriesPage);
 router.get('/category/:id', showCategoryDetailsPage);
+
+// Volunteer routes for logged-in users
+router.post('/project/:id/volunteer', requireLogin, processVolunteerSignup);
+router.post('/project/:id/unvolunteer', requireLogin, processRemoveVolunteer);
 
 // Route for organization details page using route parameters
 router.get('/organization/:id', showOrganizationDetailsPage);

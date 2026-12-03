@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import { createUser, authenticateUser, getAllUsers } from '../models/users.js';
+import { getProjectsByVolunteerUserId } from '../models/volunteers.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', {
@@ -78,7 +79,7 @@ const requireLogin = (req, res, next) => {
 const requireRole = (role) => {
     return (req, res, next) => {
         if (!req.session || !req.session.user) {
-            req.flash('error', 'You must be logged in to access this page.');
+            req.flash('error', 'You must be logged in to access that page.');
             return res.redirect('/login');
         }
 
@@ -105,14 +106,23 @@ const requireAdmin = (req, res, next) => {
     next();
 };
 
-const showDashboard = (req, res) => {
-    const user = req.session.user;
-    res.render('dashboard', {
-        pageTitle: 'Dashboard',
-        title: 'Dashboard',
-        name: user.name,
-        email: user.email
-    });
+const showDashboard = async (req, res) => {
+    try {
+        const user = req.session.user;
+        const volunteerProjects = await getProjectsByVolunteerUserId(user.user_id);
+
+        res.render('dashboard', {
+            pageTitle: 'Dashboard',
+            title: 'Dashboard',
+            name: user.name,
+            email: user.email,
+            volunteerProjects
+        });
+    } catch (error) {
+        console.error('Error loading dashboard:', error);
+        req.flash('error', 'Unable to load dashboard details.');
+        res.redirect('/');
+    }
 };
 
 const showUsersPage = async (req, res) => {

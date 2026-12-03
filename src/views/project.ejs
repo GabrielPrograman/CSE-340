@@ -10,6 +10,22 @@
         <li><strong>Organization:</strong> <a href="/organization/<%= project.organization_id %>"><%= project.organization_name %></a></li>
     </ul>
 
+    <% if (isLoggedIn) { %>
+        <div style="margin-top: 1.5rem; padding: 1rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <% if (isVolunteering) { %>
+                <p style="margin-bottom: 0.75rem;"><strong>You are volunteering for this project.</strong></p>
+                <form action="/project/<%= project.project_id %>/unvolunteer" method="POST" style="display: inline;">
+                    <input type="hidden" name="redirectTo" value="project">
+                    <button type="submit">Remove Volunteer</button>
+                </form>
+            <% } else { %>
+                <form action="/project/<%= project.project_id %>/volunteer" method="POST" style="display: inline;">
+                    <button type="submit">Volunteer for this Project</button>
+                </form>
+            <% } %>
+        </div>
+    <% } %>
+
     <h3 style="margin-top: 1.5rem;">Categories</h3>
     <% if (categories && categories.length > 0) { %>
         <ul style="margin-left: 1.5rem; line-height: 1.8; color: #1f2937;">
@@ -21,10 +37,12 @@
         <p>No categories assigned yet.</p>
     <% } %>
 
-    <p style="margin-top: 1.5rem;">
-        <a href="/edit-project/<%= project.project_id %>">Edit Project</a> |
-        <a href="/assign-categories/<%= project.project_id %>">Edit Categories</a>
-    </p>
+    <% if (user && user.role_name === 'admin') { %>
+        <p style="margin-top: 1.5rem;">
+            <a href="/edit-project/<%= project.project_id %>">Edit Project</a> |
+            <a href="/assign-categories/<%= project.project_id %>">Edit Categories</a>
+        </p>
+    <% } %>
 
     <p style="margin-top: 1rem;">
         <a href="/projects">&larr; Back to Projects</a>

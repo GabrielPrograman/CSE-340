@@ -7,6 +7,11 @@ import {
 } from '../models/projects.js';
 import { getCategoriesByProjectId } from '../models/categories.js';
 import { getAllOrganizations } from '../models/organizations.js';
+import {
+    addVolunteer,
+    removeVolunteer,
+    isUserVolunteering
+} from '../models/volunteers.js';
 
 const NUMBER_OF_UPCOMING_PROJECTS = 5;
 
@@ -55,15 +60,57 @@ const showProjectDetailsPage = async (req, res) => {
         }
 
         const categories = await getCategoriesByProjectId(projectId);
+        let isVolunteering = false;
+
+        if (req.session && req.session.user) {
+            isVolunteering = await isUserVolunteering(req.session.user.user_id, projectId);
+        }
 
         res.render('project', {
             pageTitle: project.title,
             project,
-            categories
+            categories,
+            isVolunteering
         });
     } catch (error) {
         console.error('Error fetching project details:', error);
         res.status(500).send('Internal Server Error');
+    }
+};
+
+const processVolunteerSignup = async (req, res) => {
+    const projectId = req.params.id;
+    const userId = req.session.user.user_id;
+
+    try {
+        const project = await getProjectDetails(projectId);
+        if (!project) {
+            return res.status(404).render('errors/404', { title: 'Not Found', pageTitle: 'Project Not Found' });
+        }
+
+        await addVolunteer(userId, projectId);
+        req.flash('success', `You are now volunteering for "${project.title}".`);
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error signing up as volunteer:', error);
+        req.flash('error', 'Unable to sign up as a volunteer right now.');
+        res.redirect(`/project/${projectId}`);
+    }
+};
+
+const processRemoveVolunteer = async (req, res) => {
+    const projectId = req.params.id;
+    const userId = req.session.user.user_id;
+    const redirectTarget = req.body.redirectTo === 'dashboard' ? '/dashboard' : `/project/${projectId}`;
+
+    try {
+        await removeVolunteer(userId, projectId);
+        req.flash('success', 'You have been removed as a volunteer from this project.');
+        res.redirect(redirectTarget);
+    } catch (error) {
+        console.error('Error removing volunteer:', error);
+        req.flash('error', 'Unable to remove volunteer status right now.');
+        res.redirect(redirectTarget);
     }
 };
 
@@ -156,6 +203,8 @@ const processEditProjectForm = async (req, res) => {
 export {
     showProjectsPage,
     showProjectDetailsPage,
+    processVolunteerSignup,
+    processRemoveVolunteer,
     showNewProjectForm,
     processNewProjectForm,
     showEditProjectForm,

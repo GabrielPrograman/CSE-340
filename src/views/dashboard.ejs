@@ -11,5 +11,27 @@
             <a href="/users">View All Users</a>
         </p>
     <% } %>
+
+    <section style="margin-top: 2rem;">
+        <h3>My Volunteer Projects</h3>
+
+        <% if (volunteerProjects && volunteerProjects.length > 0) { %>
+            <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                <% volunteerProjects.forEach(proj => { %>
+                    <li style="margin-bottom: 0.75rem;">
+                        <a href="/project/<%= proj.project_id %>"><strong><%= proj.title %></strong></a>
+                        — <%= proj.organization_name %>
+                        (<%= new Date(proj.date).toLocaleDateString() %>, <%= proj.location %>)
+                        <form action="/project/<%= proj.project_id %>/unvolunteer" method="POST" style="display: inline; margin-left: 0.5rem;">
+                            <input type="hidden" name="redirectTo" value="dashboard">
+                            <button type="submit">Remove Volunteer</button>
+                        </form>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } else { %>
+            <p>You have not signed up as a volunteer for any projects yet. Browse <a href="/projects">Upcoming Service Projects</a> to get started.</p>
+        <% } %>
+    </section>
 </main>
 <%- include('partials/footer') %>
